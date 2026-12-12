@@ -6,6 +6,9 @@
   "github": {
     "release": false
   },
+  "npm": {
+    "publish": false
+  },
   "hooks": {
     "before:init": ["npx tsc", "npm run test:src"],
     "after:bump": "npm run build"

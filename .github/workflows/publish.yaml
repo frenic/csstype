@@ -1,0 +1,44 @@
+name: 'Publish'
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npm run test:src
+      - run: npm run build
+      - run: npx tsx is-clean.ts
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      # The package is the committed index.d.ts and index.js.flow, so skip npm ci:
+      # no dependency code runs while the OIDC token is available.
+      - run: npm stage publish
